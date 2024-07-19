@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING, Iterable
 
 from manim import (
     DOWN,
+    UL,
     UR,
     Animation,
     Arrow,
@@ -38,7 +39,7 @@ class Explanation:
             corner_radius=0.2,
             fill_opacity=1,
         )
-        box = VGroup(rect, tex).to_corner(UR)
+        box = VGroup(rect, tex).to_corner(UL)
         arrow = Arrow(
             start=box.get_boundary_point(DOWN),
             buff=0,

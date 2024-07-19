@@ -9,6 +9,8 @@ import manim
 
 from esv.explanation import Explanation
 
+DEPTH = 0
+
 
 @dataclass
 class Event:
@@ -17,52 +19,41 @@ class Event:
 
 @dataclass
 class Entity(ABC):
-    name: str
-
-    scene: ClassVar[manim.Scene]
+    scene: ClassVar["Scene"]
 
     def __post_init__(self) -> None:
-        # This is the only time self.mobj is assigned to; hereafter it's mutated
-        # in-place by self.render_to_screen()
+        # This is the only time self.mobj should be assigned to; hereafter it's
+        # mutated in-place by self._update_scene()
         self.mobj = self.render()
 
         self.children = dict[str, "Entity"]()
         self.animations = deque[Callable[[], Iterable[manim.Animation]]]()
+
+    @property
+    def name(self):
+        return self.__class__.__name__
 
     def add_child(self, child: "Entity") -> None:
         if child.name in self.children:
             logging.warning(f"{child} is already a child of {self}")
         self.children[child.name] = child
 
-    @abstractmethod
     def handle(self, event: Event) -> bool:
         """Return True if the event caused the entity state to change, or enqueued animations."""
-        ...
+        return False
 
     def _apply_to_tree(self, event: Event):
         """
         Recurse to children, then handle it at this node and update the scene.
         """
+        global DEPTH
         for child in self.children.values():
+            DEPTH += 1
             child._apply_to_tree(event)
-        print(f"          {self}")
+            DEPTH -= 1
+        print(f"{'    ' * DEPTH}🟦{self}")
         self.handle(event)
         self._update_scene()
-
-    # def _get_mobject(self) -> manim.VMobject:
-    #     mobj = self.render()
-    #     mobj.add(*(c._get_mobject() for c in self.children.values()))
-    #     return mobj
-
-    @abstractmethod
-    def render(self) -> manim.VMobject:
-        """VMobject for this entity, without its children."""
-        ...
-
-    def explain(self, latex: str, target: Optional["Entity"] = None):
-        self.animations.append(
-            lambda: Explanation(target=target or self, latex=latex).animate()
-        )
 
     def _update_scene(self, **kwargs):
         """
@@ -70,9 +61,29 @@ class Entity(ABC):
         """
         self.mobj.become(self.render(**kwargs).move_to(self.mobj))
         while self.animations:
-            print(f"playing animations for {self}")
             for anim in self.animations.popleft()():
                 self.scene.play(anim)
+
+    @abstractmethod
+    def render(self) -> manim.VMobject:
+        """VMobject for this entity, without its children."""
+        ...
+
+    def move_to(self, entity: "Entity"):
+        self.animations.append(
+            lambda: [
+                manim.ApplyMethod(
+                    self.mobj.move_to,
+                    entity.mobj.get_center(),
+                ),
+                manim.FadeOut(self.mobj),
+            ]
+        )
+
+    def explain(self, latex: str, target: Optional["Entity"] = None):
+        self.animations.append(
+            lambda: Explanation(target=target or self, latex=latex).animate()
+        )
 
     def __str__(self) -> str:
         return self.name
