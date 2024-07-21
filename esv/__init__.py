@@ -56,7 +56,7 @@ class Entity(ABC):
             DEPTH += 1
             child._apply_to_tree(event)
             DEPTH -= 1
-        print(f"{'    ' * DEPTH}🟦{self}")
+        print(f"{'    ' * DEPTH}🟦{self} handle()")
         self.handle(event)
         self._update_scene()
 
@@ -64,6 +64,7 @@ class Entity(ABC):
         """
         Mutate `self.mobj` so that it represents the current state of `entity` and play any enqueued animations.
         """
+        print(f"{'    ' * DEPTH}🟪{self} _update_scene()")
         self.mobj.become(self.render(**kwargs).move_to(self.mobj))
         while self.animations:
             for anim in self.animations.popleft()():
