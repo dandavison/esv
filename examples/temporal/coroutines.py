@@ -1,11 +1,12 @@
 from dataclasses import dataclass, field
 from typing import cast
 
-from manim import Mobject, VGroup
+from manim import Mobject, VGroup, VMobject
 
 import esv
 from examples.temporal.commands import Command, Commands
 from examples.temporal.constants import CONTAINER_HEIGHT, CONTAINER_WIDTH
+from examples.temporal.smbp import Smbp
 from examples.temporal.utils import ContainerRectangle, labeled_rectangle
 
 COROUTINE_WIDTH = 0.3
@@ -21,15 +22,16 @@ class Coroutine(esv.Entity):
     def name(self) -> str:
         return f"Coroutine {self.id}" if self.id != 0 else "Main Workflow\nCoroutine"
 
-    def render(self):
+    def render(self) -> VMobject:
         return labeled_rectangle(self.name)
 
 
 @dataclass
 class Coroutines(esv.Entity):
     coroutines: dict[int, Coroutine] = field(default_factory=dict)
+    smbps: list[Smbp] = field(default_factory=list)
 
-    __children__ = ["coroutines"]
+    __children__ = ["coroutines", "smbps"]
 
     def handle(self, event: esv.Event) -> None:
         match event.payload:
@@ -53,4 +55,5 @@ class Coroutines(esv.Entity):
         ).move_to(container)
         if self.coroutines:
             coroutines.arrange_in_grid()
-        return VGroup(container, coroutines)
+        smbps = VGroup(*(p.mobj for p in self.smbps))
+        return VGroup(container, coroutines, smbps)
