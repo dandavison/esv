@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
-from manim import FadeIn, Line, Mobject, Wait
+from manim import FadeIn, Line, Mobject
 
 import esv
 from examples.temporal.commands import Command, Commands, CommandType
@@ -57,17 +57,11 @@ class Scheduler(esv.Entity):
             if command.coroutine_id not in scene.coroutines.coroutines:
                 scene.coroutines.add_coroutine(command.coroutine_id)
 
-            coroutine = scene.coroutines.coroutines[command.coroutine_id]
             # command.mobj.move_to(coroutine.mobj.get_boundary_point(UP))
-            coroutine.add_child(command)
             self.scene.add(command.mobj)
             commands = cast(Commands, self.scene.entities["commands"])
-
-            # Add animation moving command to container in bottom-right
             command.move_to(commands)
-
             commands.commands.append(command)
-            commands.add_child(command)
 
     def render(self) -> Mobject:
         return labeled_rectangle("Scheduler")

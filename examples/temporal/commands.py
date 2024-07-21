@@ -52,10 +52,7 @@ class Command(esv.Entity):
 class Commands(esv.Entity):
     commands: deque[Command]
 
-    def __post_init__(self) -> None:
-        super().__post_init__()
-        for e in self.commands:
-            self.add_child(e)
+    __children__ = ["commands"]
 
     def render(self) -> VMobject:
         events = VGroup(*(e.mobj for e in self.commands)).arrange(

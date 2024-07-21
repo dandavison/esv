@@ -124,10 +124,7 @@ class HistoryEvent(esv.Entity):
 class History(esv.Entity):
     events: Iterable[HistoryEvent]
 
-    def __post_init__(self) -> None:
-        super().__post_init__()
-        for e in self.events:
-            self.add_child(e)
+    __children__ = ["events"]
 
     def render(self) -> VMobject:
         events = VGroup(*(e.mobj for e in self.events)).arrange(
