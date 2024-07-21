@@ -2,6 +2,7 @@ import sys
 from abc import ABC, abstractmethod
 from collections import deque
 from dataclasses import dataclass
+from itertools import chain
 from typing import Any, Callable, ClassVar, Iterable, Iterator, Mapping, Optional
 
 import manim
@@ -13,7 +14,7 @@ DEPTH = 0
 
 @dataclass
 class Event:
-    pass
+    payload: Any
 
 
 @dataclass
@@ -103,6 +104,7 @@ class Scene(manim.Scene, ABC):
         assert not hasattr(Entity, "scene"), "There can be only one Scene"
         Entity.scene = self
         self.entities = dict[str, Entity]()
+        self.inserted_events: Iterator[Event] = iter([])
 
     @abstractmethod
     def init(self) -> None:
@@ -111,7 +113,10 @@ class Scene(manim.Scene, ABC):
         """
 
     @abstractmethod
-    def events(self) -> Iterable[Event]: ...
+    def events(self) -> Iterable[Any]: ...
+
+    def insert_events(self, events: Iterable[Event]):
+        self.inserted_events = chain(self.inserted_events, events)
 
     def _construct(self):
         self.init()

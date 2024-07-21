@@ -1,18 +1,7 @@
-from dataclasses import dataclass
 from typing import Iterable
 
-import esv
 from examples.temporal.commands import Command
 from examples.temporal.history import HistoryEvent, HistoryEventType
-
-
-@dataclass
-class Event(esv.Event):
-    history_event: HistoryEvent
-
-    def __str__(self) -> str:
-        return f"{self.__class__.__name__} {self.history_event}"
-
 
 history_events = [
     HistoryEvent(id=1, event_type=HistoryEventType.WF_STARTED),

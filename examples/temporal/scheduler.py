@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
-from manim import FadeIn, Line, Mobject
+from manim import Mobject
 
 import esv
 from examples.temporal.commands import Command, Commands, CommandType
@@ -56,6 +56,8 @@ class Scheduler(esv.Entity):
 
             if command.coroutine_id not in scene.coroutines.coroutines:
                 scene.coroutines.add_coroutine(command.coroutine_id)
+
+            self.scene.insert_events([esv.Event(command)])
 
             # command.mobj.move_to(coroutine.mobj.get_boundary_point(UP))
             self.scene.add(command.mobj)

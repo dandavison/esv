@@ -10,7 +10,6 @@ from examples.temporal.history import HistoryEvent, HistoryEventId, HistoryEvent
 from examples.temporal.utils import ContainerRectangle, labeled_rectangle
 
 if TYPE_CHECKING:
-    from examples.temporal import input
     from examples.temporal.commands import Command
     from examples.temporal.scheduler import Scheduler
 
@@ -91,8 +90,10 @@ class WorkflowStateMachines(esv.Entity):
 
     __children__ = ["state_machines"]
 
-    def handle(self, event: "input.Event") -> bool:
-        self.handle_history_event(event.history_event)
+    def handle(self, event: esv.Event) -> bool:
+        if not isinstance(event.payload, HistoryEvent):
+            return False
+        self.handle_history_event(event.payload)
         return True
 
     def handle_history_event(self, event: HistoryEvent) -> None:
