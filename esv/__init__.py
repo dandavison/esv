@@ -1,9 +1,8 @@
-import logging
 import sys
 from abc import ABC, abstractmethod
 from collections import deque
 from dataclasses import dataclass
-from typing import Callable, ClassVar, Iterable, Optional
+from typing import Any, Callable, ClassVar, Iterable, Iterator, Mapping, Optional
 
 import manim
 
@@ -20,23 +19,20 @@ class Event:
 @dataclass
 class Entity(ABC):
     scene: ClassVar["Scene"]
+    __children__: ClassVar[list[str]] = []
 
     def __post_init__(self) -> None:
         # This is the only time self.mobj should be assigned to; hereafter it's
         # mutated in-place by self._update_scene()
         self.mobj = self.render()
-
-        self.children = dict[str, "Entity"]()
         self.animations = deque[Callable[[], Iterable[manim.Animation]]]()
+
+    def _subentities(self) -> Iterator["Entity"]:
+        return (e for k in self.__children__ for e in _get_entities(getattr(self, k)))
 
     @property
     def name(self):
         return self.__class__.__name__
-
-    def add_child(self, child: "Entity") -> None:
-        if child.name in self.children:
-            logging.warning(f"{child} is already a child of {self}")
-        self.children[child.name] = child
 
     def handle(self, event: Event) -> bool:
         """Return True if the event caused the entity state to change, or enqueued animations."""
@@ -47,7 +43,7 @@ class Entity(ABC):
         Recurse to children, then handle it at this node and update the scene.
         """
         global DEPTH
-        for child in self.children.values():
+        for child in self._subentities():
             DEPTH += 1
             child._apply_to_tree(event)
             DEPTH -= 1
@@ -87,6 +83,18 @@ class Entity(ABC):
 
     def __str__(self) -> str:
         return self.name
+
+
+def _get_entities(obj: Any) -> Iterable["Entity"]:
+    """Yield all Entities encountered while traversing `obj`."""
+    if isinstance(obj, Entity):
+        yield obj
+    elif isinstance(obj, Mapping):
+        for v in obj.values():
+            yield from _get_entities(v)
+    elif isinstance(obj, Iterable):
+        for v in obj:
+            yield from _get_entities(v)
 
 
 class Scene(manim.Scene, ABC):

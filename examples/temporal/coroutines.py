@@ -15,20 +15,23 @@ BUF = 0.1
 class Coroutine(esv.Entity):
     id: int
 
+    @property
+    def name(self) -> str:
+        return f"Coroutine {self.id}" if self.id != 0 else "Main Workflow\nCoroutine"
+
     def render(self):
-        return labeled_rectangle(
-            f"Coroutine {self.id}" if self.id != 0 else "Main Workflow\nCoroutine"
-        )
+        return labeled_rectangle(self.name)
 
 
 @dataclass
 class Coroutines(esv.Entity):
     coroutines: dict[int, Coroutine] = field(default_factory=dict)
 
+    __children__ = ["coroutines"]
+
     def add_coroutine(self, id: int):
         assert id not in self.coroutines
         self.coroutines[id] = Coroutine(id=id)
-        self.add_child(self.coroutines[id])
 
     def render(self) -> Mobject:
         container = ContainerRectangle(width=CONTAINER_WIDTH, height=CONTAINER_HEIGHT)

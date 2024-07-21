@@ -89,6 +89,8 @@ class WorkflowStateMachines(esv.Entity):
     )
     state_machines: dict[HistoryEventId, StateMachine] = field(default_factory=dict)
 
+    __children__ = ["state_machines"]
+
     def handle(self, event: "input.Event") -> bool:
         self.handle_history_event(event.history_event)
         return True
@@ -184,9 +186,6 @@ class WorkflowStateMachines(esv.Entity):
         self, initiating_event: HistoryEvent, machine: StateMachine
     ) -> StateMachine:
         self.state_machines[initiating_event.id] = machine
-        # TODO: Are we going to "mark" or "register" self.state_machines as the
-        # "official" children?
-        self.add_child(machine)
         return machine
 
     def render(self) -> VMobject:
