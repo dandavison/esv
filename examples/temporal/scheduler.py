@@ -50,7 +50,6 @@ class Scheduler(esv.Entity):
                     command.machine = TimerStateMachine(workflow_machines=machines)
                 case _:
                     raise ValueError(command.command_type)
-            machines.commands_generated_by_user_workflow_code.append(command)
 
             scene: "WorkerScene" = self.scene  # type: ignore
 
