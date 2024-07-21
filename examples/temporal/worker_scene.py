@@ -15,8 +15,11 @@ from examples.temporal.state_machines import WorkflowStateMachines
 
 
 class WorkerScene(esv.Scene):
-    def events(self) -> Iterable[input.Event]:
-        return (input.Event(h) for h in self.history.events)
+    def events(self) -> Iterable[esv.Event]:
+        for h in self.history.events:
+            for e in self.inserted_events:
+                yield e
+            yield esv.Event(h)
 
     def init(self) -> None:
         assert isinstance(self.camera, Camera)

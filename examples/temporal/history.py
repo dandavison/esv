@@ -20,7 +20,6 @@ from examples.temporal import style
 from examples.temporal.commands import CommandType
 
 if TYPE_CHECKING:
-    from examples.temporal import input
     from examples.temporal.worker_scene import WorkerScene
 
 
@@ -83,8 +82,8 @@ class HistoryEvent(esv.Entity):
             color=GREEN if self.seen_by_worker else RED,
         )
 
-    def handle(self, event: "input.Event") -> bool:
-        if event.history_event != self:
+    def handle(self, event: esv.Event) -> bool:
+        if event.payload != self:
             return False
         self.explain()
         scene: WorkerScene = self.scene  # type: ignore # TODO
