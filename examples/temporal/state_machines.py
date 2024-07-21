@@ -5,12 +5,12 @@ from typing import TYPE_CHECKING, Iterator
 from manim import VGroup, VMobject
 
 import esv
+from examples.temporal.commands import Command
 from examples.temporal.constants import CONTAINER_HEIGHT, CONTAINER_WIDTH
 from examples.temporal.history import HistoryEvent, HistoryEventId, HistoryEventType
 from examples.temporal.utils import ContainerRectangle, labeled_rectangle
 
 if TYPE_CHECKING:
-    from examples.temporal.commands import Command
     from examples.temporal.scheduler import Scheduler
 
 MACHINE_RADIUS = 0.3
@@ -91,10 +91,15 @@ class WorkflowStateMachines(esv.Entity):
     __children__ = ["state_machines"]
 
     def handle(self, event: esv.Event) -> bool:
-        if not isinstance(event.payload, HistoryEvent):
-            return False
-        self.handle_history_event(event.payload)
-        return True
+        match event.payload:
+            case HistoryEvent():
+                self.handle_history_event(event.payload)
+                return True
+            case Command() as command:
+                self.commands_generated_by_user_workflow_code.append(command)
+                return True
+            case _:
+                return False
 
     def handle_history_event(self, event: HistoryEvent) -> None:
         # TODO: self.is_replaying
