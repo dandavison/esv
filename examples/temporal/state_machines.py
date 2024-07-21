@@ -84,17 +84,13 @@ class WorkflowStateMachines(esv.Entity):
 
     __children__ = ["state_machines"]
 
-    def handle(self, event: esv.Event) -> bool:
+    def handle(self, event: esv.Event) -> None:
         match event.payload:
             case HistoryEvent():
                 self.handle_history_event(event.payload)
-                return True
             case Command() as command:
                 self.handle_command(event.payload)
                 self.commands_generated_by_user_workflow_code.append(command)
-                return True
-            case _:
-                return False
 
     def handle_command(self, command: Command) -> None:
         match command.command_type:

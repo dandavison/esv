@@ -31,7 +31,7 @@ class Coroutines(esv.Entity):
 
     __children__ = ["coroutines"]
 
-    def handle(self, event: esv.Event) -> bool:
+    def handle(self, event: esv.Event) -> None:
         match event.payload:
             case Command() as command:
                 self.scene.add(command.mobj)
@@ -39,9 +39,6 @@ class Coroutines(esv.Entity):
                 commands = cast(Commands, self.scene.entities["commands"])
                 command.move_to(commands)
                 commands.commands.append(command)
-                return True
-            case _:
-                return False
 
     def add_coroutine(self, id: int) -> Coroutine:
         assert id not in self.coroutines

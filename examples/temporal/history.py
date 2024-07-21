@@ -85,14 +85,12 @@ class HistoryEvent(esv.Entity):
             color=GREEN if self.seen_by_worker else RED,
         )
 
-    def handle(self, event: esv.Event) -> bool:
-        if event.payload != self:
-            return False
-        self.explain()
-        scene: WorkerScene = self.scene  # type: ignore # TODO
-        self.move_to(scene.state_machines)
-        self.seen_by_worker = True
-        return True
+    def handle(self, event: esv.Event) -> None:
+        if event.payload == self:
+            self.explain()
+            scene: WorkerScene = self.scene  # type: ignore # TODO
+            self.move_to(scene.state_machines)
+            self.seen_by_worker = True
 
     def explain(self):
         match self.event_type:
