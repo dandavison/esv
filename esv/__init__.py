@@ -8,6 +8,7 @@ from typing import Any, Callable, ClassVar, Iterable, Iterator, Mapping, Optiona
 import manim
 
 from esv.explanation import Explanation
+from examples.temporal.utils import latex_escape
 
 DEPTH = 0
 
@@ -86,7 +87,8 @@ class Entity(ABC):
             ]
         )
 
-    def explain(self, latex: str, target: Optional["Entity"] = None):
+    def explain(self, text: str, target: Optional["Entity"] = None):
+        latex = latex_escape(text)
         self.animations.append(
             lambda: Explanation(target=target or self, latex=latex).animate()
         )

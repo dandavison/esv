@@ -34,3 +34,7 @@ def labeled_rectangle(label: str, **kwargs) -> VMobject:
 
 def label_text(text: str, **kwargs) -> Text:
     return Text(text, font_size=16, font=style.FONT_MONOSPACE, **kwargs)
+
+
+def latex_escape(text: str) -> str:
+    return text.replace("_", r"\_")
