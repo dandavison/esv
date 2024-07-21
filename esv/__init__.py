@@ -39,6 +39,14 @@ class Entity(ABC):
         """Return True if the event caused the entity state to change, or enqueued animations."""
         return False
 
+    def emit_event(self, event: Event):
+        """Insert an event in the event stream that is driving the simulation."""
+        self.emit_events([event])
+
+    def emit_events(self, events: Iterable[Event]):
+        """Insert events in the event stream that is driving the simulation."""
+        self.scene.emitted_events = chain(self.scene.emitted_events, events)
+
     def _apply_to_tree(self, event: Event):
         """
         Recurse to children, then handle it at this node and update the scene.
@@ -104,7 +112,7 @@ class Scene(manim.Scene, ABC):
         assert not hasattr(Entity, "scene"), "There can be only one Scene"
         Entity.scene = self
         self.entities = dict[str, Entity]()
-        self.inserted_events: Iterator[Event] = iter([])
+        self.emitted_events: Iterator[Event] = iter([])
 
     @abstractmethod
     def init(self) -> None:
@@ -112,15 +120,24 @@ class Scene(manim.Scene, ABC):
         Populate self.entities
         """
 
-    @abstractmethod
-    def events(self) -> Iterable[Any]: ...
+    def extrinsic_events(self) -> Iterable[Any]:
+        """
+        User-supplied stream of extrinsic events, known at simulation start.
+        """
+        return []
 
-    def insert_events(self, events: Iterable[Event]):
-        self.inserted_events = chain(self.inserted_events, events)
+    def event_stream(self) -> Iterable[Event]:
+        """
+        Merged stream of extrinsic events and events emitted during the simulation.
+        """
+        for e in self.extrinsic_events():
+            yield e
+            for e in self.emitted_events:
+                yield e
 
     def _construct(self):
         self.init()
-        for event in self.events():
+        for event in self.event_stream():
             print(f"🟨 {event}")
             for entity in self.entities.values():
                 entity._apply_to_tree(event)
