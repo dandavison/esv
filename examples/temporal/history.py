@@ -74,6 +74,9 @@ class HistoryEvent(esv.Entity):
     def name(self) -> str:
         return f"{self.id} {self.event_type.name}"
 
+    def __repr__(self) -> str:
+        return self.name
+
     def render(self) -> VMobject:
         return Text(
             self.event_type.name,
