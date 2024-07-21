@@ -8,10 +8,12 @@ import esv
 from examples.temporal.commands import Command, CommandType
 from examples.temporal.constants import CONTAINER_HEIGHT, CONTAINER_WIDTH
 from examples.temporal.history import HistoryEvent, HistoryEventId, HistoryEventType
+from examples.temporal.smbp import Smbp
 from examples.temporal.utils import ContainerRectangle, labeled_rectangle
 
 if TYPE_CHECKING:
     from examples.temporal.scheduler import Scheduler
+    from examples.temporal.worker_scene import WorkerScene
 
 MACHINE_RADIUS = 0.3
 
@@ -95,7 +97,10 @@ class WorkflowStateMachines(esv.Entity):
     def handle_command(self, command: Command) -> None:
         match command.command_type:
             case CommandType.START_TIMER:
-                self.add_machine(TimerStateMachine(self))
+                machine = self.add_machine(TimerStateMachine(self))
+                scene: WorkerScene = self.scene  # type: ignore
+                coro = scene.coroutines.coroutines[command.coroutine_id]
+                scene.coroutines.smbps.append(Smbp(coro, machine))
 
     def handle_history_event(self, event: HistoryEvent) -> None:
         # TODO: self.is_replaying
