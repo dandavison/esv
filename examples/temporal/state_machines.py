@@ -1,11 +1,11 @@
 from collections import deque
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Iterator
+from typing import TYPE_CHECKING, Iterator, Optional
 
 from manim import VGroup, VMobject
 
 import esv
-from examples.temporal.commands import Command
+from examples.temporal.commands import Command, CommandType
 from examples.temporal.constants import CONTAINER_HEIGHT, CONTAINER_WIDTH
 from examples.temporal.history import HistoryEvent, HistoryEventId, HistoryEventType
 from examples.temporal.utils import ContainerRectangle, labeled_rectangle
@@ -96,10 +96,16 @@ class WorkflowStateMachines(esv.Entity):
                 self.handle_history_event(event.payload)
                 return True
             case Command() as command:
+                self.handle_command(event.payload)
                 self.commands_generated_by_user_workflow_code.append(command)
                 return True
             case _:
                 return False
+
+    def handle_command(self, command: Command) -> None:
+        match command.command_type:
+            case CommandType.START_TIMER:
+                self.add_machine(TimerStateMachine(self))
 
     def handle_history_event(self, event: HistoryEvent) -> None:
         # TODO: self.is_replaying
@@ -114,8 +120,8 @@ class WorkflowStateMachines(esv.Entity):
             # Non-stateful event
             # Create an instance of WorkflowTaskStateMachine.
             machine = self.add_machine(
-                event,
                 WorkflowTaskStateMachine(self, next(self.user_workflow_code)),
+                event,
             )
 
         elif event.event_type == HistoryEventType.WFT_STARTED:
@@ -140,7 +146,7 @@ class WorkflowStateMachines(esv.Entity):
             # later transitioning to complete, will complete the promise.
 
             # TODO: should be created by command and set promise-completing callback
-            machine = self.add_machine(event, TimerStateMachine(workflow_machines=self))
+            machine = self.add_machine(TimerStateMachine(workflow_machines=self), event)
 
         elif event.event_type == HistoryEventType.TIMER_FIRED:
             # Look up TimerStateMachine instance and handle the event by calling the promise completion
@@ -158,8 +164,8 @@ class WorkflowStateMachines(esv.Entity):
 
             # TODO: should be created by command and set promise-completing callback
             self.add_machine(
-                event,
                 ActivityTaskStateMachine(workflow_machines=self),
+                event,
             )
 
         elif event.event_type == HistoryEventType.ACTIVITY_TASK_STARTED:
@@ -189,9 +195,9 @@ class WorkflowStateMachines(esv.Entity):
             command.machine.handle_history_event(event)
 
     def add_machine(
-        self, initiating_event: HistoryEvent, machine: StateMachine
+        self, machine: StateMachine, initiating_event: Optional[HistoryEvent] = None
     ) -> StateMachine:
-        self.state_machines[initiating_event.id] = machine
+        self.state_machines[initiating_event.id if initiating_event else 0] = machine
         return machine
 
     def render(self) -> VMobject:
