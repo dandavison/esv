@@ -39,6 +39,9 @@ class Command(esv.Entity):
     def name(self) -> str:
         return self.command_type.name
 
+    def __repr__(self) -> str:
+        return self.name
+
     def render(self) -> VMobject:
         return Text(
             self.command_type.name,

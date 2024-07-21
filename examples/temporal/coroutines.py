@@ -43,10 +43,11 @@ class Coroutines(esv.Entity):
             case _:
                 return False
 
-    def add_coroutine(self, id: int):
+    def add_coroutine(self, id: int) -> Coroutine:
         assert id not in self.coroutines
-        self.coroutines[id] = Coroutine(id=id)
-        print(f"🟩 added coroutine: {self.coroutines[id]}")
+        coro = self.coroutines[id] = Coroutine(id=id)
+        print(f"🟩 added coroutine: {coro}")
+        return coro
 
     def render(self) -> Mobject:
         container = ContainerRectangle(width=CONTAINER_WIDTH, height=CONTAINER_HEIGHT)

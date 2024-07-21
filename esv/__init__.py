@@ -57,7 +57,6 @@ class Entity(ABC):
             DEPTH += 1
             child._apply_to_tree(event)
             DEPTH -= 1
-        print(f"{'    ' * DEPTH}🟦{self} handle()")
         self.handle(event)
         self._update_scene()
 
@@ -68,6 +67,7 @@ class Entity(ABC):
         print(f"{'    ' * DEPTH}🟪{self} _update_scene()")
         self.mobj.become(self.render(**kwargs).move_to(self.mobj))
         while self.animations:
+            print(f"playing animations for {self} {self.animations}")
             for anim in self.animations.popleft()():
                 self.scene.play(anim)
 
