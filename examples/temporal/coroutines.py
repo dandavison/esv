@@ -1,8 +1,10 @@
 from dataclasses import dataclass, field
+from typing import cast
 
 from manim import Mobject, VGroup
 
 import esv
+from examples.temporal.commands import Command, Commands
 from examples.temporal.constants import CONTAINER_HEIGHT, CONTAINER_WIDTH
 from examples.temporal.utils import ContainerRectangle, labeled_rectangle
 
@@ -28,6 +30,18 @@ class Coroutines(esv.Entity):
     coroutines: dict[int, Coroutine] = field(default_factory=dict)
 
     __children__ = ["coroutines"]
+
+    def handle(self, event: esv.Event) -> bool:
+        match event.payload:
+            case Command() as command:
+                self.scene.add(command.mobj)
+                # command.mobj.move_to(coroutine.mobj.get_boundary_point(UP))
+                commands = cast(Commands, self.scene.entities["commands"])
+                command.move_to(commands)
+                commands.commands.append(command)
+                return True
+            case _:
+                return False
 
     def add_coroutine(self, id: int):
         assert id not in self.coroutines

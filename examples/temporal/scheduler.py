@@ -1,10 +1,10 @@
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from manim import Mobject
 
 import esv
-from examples.temporal.commands import Command, Commands, CommandType
+from examples.temporal.commands import Command, CommandType
 from examples.temporal.coroutines import Coroutines
 from examples.temporal.state_machines import (
     ActivityTaskStateMachine,
@@ -57,13 +57,7 @@ class Scheduler(esv.Entity):
             if command.coroutine_id not in scene.coroutines.coroutines:
                 scene.coroutines.add_coroutine(command.coroutine_id)
 
-            self.scene.insert_events([esv.Event(command)])
-
-            # command.mobj.move_to(coroutine.mobj.get_boundary_point(UP))
-            self.scene.add(command.mobj)
-            commands = cast(Commands, self.scene.entities["commands"])
-            command.move_to(commands)
-            commands.commands.append(command)
+            self.emit_event(esv.Event(command))
 
     def render(self) -> Mobject:
         return labeled_rectangle("Scheduler")

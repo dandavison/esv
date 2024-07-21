@@ -15,9 +15,9 @@ from examples.temporal.state_machines import WorkflowStateMachines
 
 
 class WorkerScene(esv.Scene):
-    def events(self) -> Iterable[esv.Event]:
+    def extrinsic_events(self) -> Iterable[esv.Event]:
         for h in self.history.events:
-            for e in self.inserted_events:
+            for e in self.emitted_events:
                 yield e
             yield esv.Event(h)
 
