@@ -62,12 +62,12 @@ class Scheduler(esv.Entity):
             coroutine.add_child(command)
             self.scene.add(command.mobj)
             commands = cast(Commands, self.scene.entities["commands"])
+
+            # Add animation moving command to container in bottom-right
             command.move_to(commands)
 
-            # FIXME: this causes the commands to jump to the container before
-            # the animation is played that was intended to show it moving to the
-            # container.
             commands.commands.append(command)
+            commands.add_child(command)
 
     def render(self) -> Mobject:
         return labeled_rectangle("Scheduler")
