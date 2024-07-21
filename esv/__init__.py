@@ -36,9 +36,9 @@ class Entity(ABC):
     def name(self):
         return self.__class__.__name__
 
-    def handle(self, event: Event) -> bool:
+    def handle(self, event: Event) -> None:
         """Return True if the event caused the entity state to change, or enqueued animations."""
-        return False
+        pass
 
     def emit_event(self, event: Event):
         """Insert an event in the event stream that is driving the simulation."""

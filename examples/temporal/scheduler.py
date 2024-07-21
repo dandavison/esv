@@ -21,9 +21,6 @@ if TYPE_CHECKING:
 class Scheduler(esv.Entity):
     coroutines: Coroutines
 
-    def handle(self, event: esv.Event) -> bool:
-        return True
-
     def run_all_coroutines_until_blocked(
         self,
         commands_that_will_be_generated_in_this_wft: list["Command"],
