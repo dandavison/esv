@@ -96,7 +96,7 @@ class HistoryEvent(esv.Entity):
             case HistoryEventType.WFT_SCHEDULED:
                 super().explain(
                     r"""
-                    WORKFLOW\_TASK\_SCHEDULED is the first event in a sequence of
+                    WORKFLOW_TASK_SCHEDULED is the first event in a sequence of
                     workflow task events. When the state machines encounter this
                     event, they create a new instance of WorkflowTaskStateMachine. 
                     """
@@ -104,7 +104,7 @@ class HistoryEvent(esv.Entity):
             case HistoryEventType.WFT_STARTED:
                 super().explain(
                     r"""
-                    WORKFLOW\_TASK\_STARTED is handled by the instance of
+                    WORKFLOW_TASK_STARTED is handled by the instance of
                     WorkflowTaskStateMachine that was created previously. It runs
                     all coroutines until blocked. This is the first time we're
                     executing user code, so you'll see the main workflow coroutine
@@ -114,7 +114,7 @@ class HistoryEvent(esv.Entity):
                 )
             case HistoryEventType.TIMER_STARTED:
                 super().explain(
-                    r"""We're seeing TIMER\_STARTED because in a previous workflow task, some user code
+                    r"""We're seeing TIMER_STARTED because in a previous workflow task, some user code
                     made a call to `sleep(duration)`."""
                 )
 
