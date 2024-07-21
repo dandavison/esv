@@ -2,7 +2,7 @@ from collections import deque
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Iterator, Optional
 
-from manim import VGroup, VMobject
+from manim import BLUE, GREEN, RED, UL, UP, UR, Dot, VGroup, VMobject
 
 import esv
 from examples.temporal.commands import Command, CommandType
@@ -24,7 +24,11 @@ class StateMachine(esv.Entity):
 
     def render(self) -> VMobject:
         label = self.__class__.__name__.replace("StateMachine", "\nStateMachine")
-        return labeled_rectangle(label)
+        rect = labeled_rectangle(label)
+        up = Dot(color=RED).move_to(rect.get_boundary_point(UP))
+        ur = Dot(color=BLUE).move_to(rect.get_boundary_point(UR))
+        ul = Dot(color=GREEN).move_to(rect.get_boundary_point(UL))
+        return VGroup(rect, ul, up, ur)
 
     def handle_history_event(self, event: HistoryEvent): ...
 
