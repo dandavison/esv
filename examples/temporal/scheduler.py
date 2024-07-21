@@ -54,7 +54,11 @@ class Scheduler(esv.Entity):
             scene: "WorkerScene" = self.scene  # type: ignore
 
             if command.coroutine_id not in scene.coroutines.coroutines:
-                scene.coroutines.add_coroutine(command.coroutine_id)
+                coro = scene.coroutines.add_coroutine(command.coroutine_id)
+                coro.explain(
+                    f"""When this coroutine executes, it emits a command: {command.command_type.name},
+                     and causes a state machine to be created."""
+                )
 
             self.emit_event(esv.Event(command))
 
