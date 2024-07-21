@@ -28,7 +28,6 @@ class Entity(ABC):
         # mutated in-place by self._update_scene()
         self.mobj = self.render()
         self.animations = deque[Callable[[], Iterable[manim.Animation]]]()
-        self.should_move_to: bool = True
 
     def _subentities(self) -> Iterator["Entity"]:
         return (e for k in self.__children__ for e in _get_entities(getattr(self, k)))
@@ -66,10 +65,7 @@ class Entity(ABC):
         Mutate `self.mobj` so that it represents the current state of `entity` and play any enqueued animations.
         """
         print(f"{'    ' * DEPTH}🟪{self} _update_scene()")
-        if self.should_move_to:
-            self.mobj.become(self.render(**kwargs).move_to(self.mobj))
-        else:
-            self.mobj.become(self.render(**kwargs))
+        self.mobj.become(self.render(**kwargs).move_to(self.mobj))
         while self.animations:
             print(f"playing animations for {self} {self.animations}")
             for anim in self.animations.popleft()():

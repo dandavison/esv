@@ -16,10 +16,6 @@ class Smbp(Entity):
     coroutine: "Coroutine"
     state_machine: "StateMachine"
 
-    def __post_init__(self) -> None:
-        super().__post_init__()
-        self.should_move_to: bool = False
-
     def render(self) -> VMobject:
         return Arrow(
             start=self.coroutine.mobj.get_boundary_point(DOWN),
