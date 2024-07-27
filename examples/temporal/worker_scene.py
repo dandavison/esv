@@ -2,7 +2,7 @@ from collections import deque
 from itertools import chain
 from typing import Iterable
 
-from manim import Camera, Create, VGroup
+from manim import Camera, Create, VGroup, tempconfig
 
 import esv
 from examples.temporal import input, style
@@ -66,3 +66,15 @@ class WorkerScene(esv.Scene):
             "scheduler": self.scheduler,
         }
         self.wait(2)
+
+
+if __name__ == "__main__":
+    with tempconfig(
+        {
+            "quality": "medium_quality",
+            "verbosity": "WARNING",
+            "preview": True,
+            "disable_caching": False,
+        }
+    ):
+        WorkerScene().render()

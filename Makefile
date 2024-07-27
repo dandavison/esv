@@ -1,3 +1,7 @@
 worker-scene:
 	pkill 'QuickTime Player' || true
-	python -m manim -v WARNING -p -qm examples/temporal/worker_scene.py WorkerScene
+	time python examples/temporal/worker_scene.py
+
+worker-scene-profile:
+	pkill 'QuickTime Player' || true
+	time python -m cProfile -o prof.out examples/temporal/worker_scene.py
