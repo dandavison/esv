@@ -7,7 +7,7 @@ readme = "README.md"
 
 [tool.poetry.dependencies]
 python = ">=3.10,<3.13"
-manim = "^0.18.1"
+manim = { path = "/Users/dan/tmp/3p/manim", develop = true }
 
 [tool.poetry.group.dev.dependencies]
 ipython = "^8.26.0"
