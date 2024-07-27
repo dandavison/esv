@@ -39,43 +39,37 @@ class WorkflowTaskStateMachine(StateMachine):
         )
 
     def handle_history_event(self, event: HistoryEvent):
+        assert event.event_type in [
+            HistoryEventType.WFT_SCHEDULED,
+            HistoryEventType.WFT_STARTED,
+            HistoryEventType.WFT_COMPLETED,
+        ]
         match event.event_type:
-            case HistoryEventType.WFT_SCHEDULED:
-                print("WFT_SCHEDULED")
             case HistoryEventType.WFT_STARTED:
-                print("WFT_STARTED")
+                print(
+                    f"🟠 WorkflowTaskStateMachine handling {event}: run_all_coroutines_until_blocked"
+                )
                 self.workflow_machines.scheduler.run_all_coroutines_until_blocked(
                     self.commands_that_will_be_generated_in_this_wft,
                     self.workflow_machines,
                 )
-            case HistoryEventType.WFT_COMPLETED:
-                print("WFT_COMPLETED")
-            case _:
-                raise ValueError(event)
 
 
 class ActivityTaskStateMachine(StateMachine):
     def handle_history_event(self, event: HistoryEvent):
-        match event.event_type:
-            case HistoryEventType.ACTIVITY_TASK_SCHEDULED:
-                print("AT_SCHEDULED")
-            case HistoryEventType.ACTIVITY_TASK_STARTED:
-                print("AT_STARTED")
-            case HistoryEventType.ACTIVITY_TASK_COMPLETED:
-                print("AT_COMPLETED")
-            case _:
-                raise ValueError(event)
+        assert event.event_type in [
+            HistoryEventType.ACTIVITY_TASK_SCHEDULED,
+            HistoryEventType.ACTIVITY_TASK_STARTED,
+            HistoryEventType.ACTIVITY_TASK_COMPLETED,
+        ]
 
 
 class TimerStateMachine(StateMachine):
     def handle_history_event(self, event: HistoryEvent):
-        match event.event_type:
-            case HistoryEventType.TIMER_STARTED:
-                print("TIMER_STARTED")
-            case HistoryEventType.TIMER_FIRED:
-                print("TIMER_FIRED")
-            case _:
-                raise ValueError(event)
+        assert event.event_type in [
+            HistoryEventType.TIMER_STARTED,
+            HistoryEventType.TIMER_FIRED,
+        ]
 
 
 @dataclass
