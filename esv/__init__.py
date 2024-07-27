@@ -66,7 +66,9 @@ class Entity(ABC):
         """
         if 0:
             print(f"{'    ' * DEPTH}🟪{self} _update_scene()")
-        self.mobj.become(self.render(**kwargs).move_to(self.mobj))
+        self.scene.play(
+            manim.Transform(self.mobj, self.render(**kwargs).move_to(self.mobj))
+        )
         while self.animations:
             print(
                 f"playing animations for {self}: {', '.join(f.__qualname__.partition('.<locals>')[0] for f in self.animations)}"
