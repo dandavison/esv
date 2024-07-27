@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from manim import Mobject, VGroup, VMobject
 
@@ -8,6 +8,10 @@ from examples.temporal.commands import Command, Commands
 from examples.temporal.constants import CONTAINER_HEIGHT, CONTAINER_WIDTH
 from examples.temporal.smbp import Smbp
 from examples.temporal.utils import ContainerRectangle, labeled_rectangle
+
+if TYPE_CHECKING:
+    from examples.temporal.worker_scene import WorkerScene
+
 
 COROUTINE_WIDTH = 0.3
 COROUTINE_HEIGHT = 0.9
@@ -45,7 +49,10 @@ class Coroutines(esv.Entity):
     def add_coroutine(self, id: int) -> Coroutine:
         assert id not in self.coroutines
         coro = self.coroutines[id] = Coroutine(id=id)
-        print(f"🟩 added coroutine: {coro}")
+        msg = f"added coroutine: {coro}"
+        print("🟩 " + msg)
+        scene: WorkerScene = self.scene  # type:ignore
+        scene.debug.messages.append(msg)
         return coro
 
     def render(self) -> Mobject:

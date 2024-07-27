@@ -5,6 +5,7 @@ from typing import Iterable
 from manim import Camera, Create, VGroup, tempconfig
 
 import esv
+from esv.debug import Debug
 from examples.temporal import input, style
 from examples.temporal.commands import Commands
 from examples.temporal.constants import CONTAINER_HEIGHT, CONTAINER_WIDTH
@@ -50,15 +51,18 @@ class WorkerScene(esv.Scene):
 
         self.history = History(events=input.history_events)
         self.commands = Commands(commands=deque())
+        self.debug = Debug()
 
         self.add(self.history.mobj)
         self.add(self.commands.mobj)
+        self.add(self.debug.mobj)
         # TODO: The correctness of the simulation is dependent on the order of
         # this dict. E.g. if state_machines are not before coroutines, then the
         # commands appear at the same time as the coroutines, whereas we want
         # the latter to appear first. This has to do with the fact that applying
         # WFT_STARTED to the machines causes a coroutine to be added.
         self.entities: dict[str, esv.Entity] = {
+            "debug": self.debug,
             "history": self.history,
             "state_machines": self.state_machines,
             "commands": self.commands,
