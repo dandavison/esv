@@ -145,6 +145,7 @@ class Scene(manim.Scene, ABC):
 
     def _construct(self):
         self.init()
+        self.add_grid()
         for event in self.event_stream():
             print(f"🟨 {event}")
             for entity in self.entities.values():
@@ -160,3 +161,8 @@ class Scene(manim.Scene, ABC):
 
             pdb.post_mortem()
             exit(1)
+
+    def add_grid(self):
+        for x in range(-7, 8):
+            for y in range(-4, 5):
+                self.add(manim.Dot((x, y, 0), radius=0.02))
