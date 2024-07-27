@@ -17,6 +17,15 @@ class Smbp(Entity):
     coroutine: "Coroutine"
     state_machine: "StateMachine"
 
+    def __post_init__(self) -> None:
+        super().__post_init__()
+
+        def updater(mobj: Arrow) -> Arrow:
+            print("updater called")
+            mobj.start = self.coroutine.mobj
+            mobj.end = self.state_machine.mobj
+
+        self.mobj.add_updater(updater)
     def render(self) -> VMobject:
         msg = rf"rendering smbp arrow from {self.coroutine} -\> {self.state_machine}"
         print("❗  " + msg)
