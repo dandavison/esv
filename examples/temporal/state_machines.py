@@ -106,7 +106,7 @@ class WorkflowStateMachines(esv.Entity):
                 machine = self.add_machine(TimerStateMachine(self))
                 scene: WorkerScene = self.scene  # type: ignore
                 coro = scene.coroutines.coroutines[command.coroutine_id]
-                scene.coroutines.smbps.append(Smbp(coro, machine))
+                scene.smbps.smbps.append(Smbp(coro, machine))
 
     def handle_history_event(self, event: HistoryEvent) -> None:
         # TODO: self.is_replaying
