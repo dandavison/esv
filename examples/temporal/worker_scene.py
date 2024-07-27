@@ -12,6 +12,7 @@ from examples.temporal.constants import CONTAINER_HEIGHT, CONTAINER_WIDTH
 from examples.temporal.coroutines import Coroutines
 from examples.temporal.history import History
 from examples.temporal.scheduler import Scheduler
+from examples.temporal.smbp import Smbps
 from examples.temporal.state_machines import WorkflowStateMachines
 
 
@@ -52,10 +53,12 @@ class WorkerScene(esv.Scene):
         self.history = History(events=input.history_events)
         self.commands = Commands(commands=deque())
         self.debug = Debug()
+        self.smbps = Smbps(smbps=[])
 
         self.add(self.history.mobj)
         self.add(self.commands.mobj)
         self.add(self.debug.mobj)
+        self.add(self.smbps.mobj)
         # TODO: The correctness of the simulation is dependent on the order of
         # this dict. E.g. if state_machines are not before coroutines, then the
         # commands appear at the same time as the coroutines, whereas we want
@@ -68,6 +71,7 @@ class WorkerScene(esv.Scene):
             "commands": self.commands,
             "coroutines": self.coroutines,
             "scheduler": self.scheduler,
+            "smbps": self.smbps,
         }
         self.wait(2)
 
